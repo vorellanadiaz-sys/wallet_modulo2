@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billetera digital - Últimos movimientos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0066cc;
+            --secondary-color: #0099ff;
+            --success-color: #00aa55;
+            --danger-color: #00bb77;
+            --warning-color: #00cc99;
+            --light-bg: #f7fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--light-bg) 0%, #e6e6f0 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 20px;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-brand span {
+            font-size: 24px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+
+        .page-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-button {
+            background: white;
+            border: 2px solid #e2e8f0;
+            color: var(--primary-color);
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #f7fafc;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+            margin-bottom: 30px;
+            animation: slideUp 0.5s ease-out;
+            overflow: hidden;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border: none;
+            padding: 30px;
+        }
+
+        .card-header h2 {
+            font-weight: 700;
+            font-size: 28px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .balance-summary {
+            background: #f0fdf4;
+            border-left: 4px solid var(--success-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .balance-item {
+            flex: 1;
+        }
+
+        .balance-label {
+            color: #718096;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .balance-value {
+            color: #2d3748;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .transactions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .transaction-item {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .transaction-item:hover {
+            border-color: var(--primary-color);
+            background: #f0f7ff;
+            transform: translateX(5px);
+        }
+
+        .transaction-item.deposito {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .transaction-item.transferencia {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .transaction-item.retiro {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .transaction-left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .transaction-icon {
+            font-size: 32px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .transaction-item.deposito .transaction-icon {
+            background: #f0fdf4;
+        }
+
+        .transaction-item.transferencia .transaction-icon {
+            background: #fffbf0;
+        }
+
+        .transaction-item.retiro .transaction-icon {
+            background: #fdf2f2;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-type {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 16px;
+            margin-bottom: 3px;
+        }
+
+        .transaction-description {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+
+        .transaction-date {
+            color: #a0aec0;
+            font-size: 12px;
+        }
+
+        .transaction-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 3px;
+        }
+
+        .transaction-item.deposito .transaction-amount {
+            color: var(--success-color);
+        }
+
+        .transaction-item.transferencia .transaction-amount {
+            color: var(--danger-color);
+        }
+
+        .transaction-item.retiro .transaction-amount {
+            color: var(--danger-color);
+        }
+
+        .transaction-status {
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .transaction-status.success {
+            color: var(--success-color);
+        }
+
+        .transaction-status.pending {
+            color: var(--warning-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .menu-button {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .menu-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            color: #718096;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: #f7fafc;
+        }
+
+        @media (max-width: 768px) {
+            .card-header h2 {
+                font-size: 24px;
+            }
+
+            .transaction-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .transaction-right {
+                align-items: flex-start;
+                width: 100%;
+                margin-top: 15px;
+            }
+
+            .balance-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">
+                <span>💳</span>
+                Mi billetera digital
+            </span>
+            <a href="login.html" class="logout-btn" onclick="logout()">Cerrar sesión</a>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <a href="menu.html" class="back-button">← Volver al menú principal</a>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>📊 Últimos movimientos</h2>
+            </div>
+            <div class="card-body">
+                <!-- Balance Summary -->
+                <div class="balance-summary">
+                    <div class="balance-item">
+                        <div class="balance-label">Saldo Actual</div>
+                        <div class="balance-value">$<span id="currentBalance">0.00</span></div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">Ingresos</div>
+                        <div class="balance-value" style="color: var(--success-color);">$<span id="totalIncome">0.00</span></div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">Egresos</div>
+                        <div class="balance-value" style="color: var(--danger-color);">$<span id="totalExpenses">0.00</span></div>
+                    </div>
+                </div>
+
+                <!-- Filter by Type -->
+                <div style="margin-bottom: 25px;">
+                    <label class="form-label">Filtrar por tipo de movimiento</label>
+                    <select id="filterSelect" class="form-control">
+                        <option value="all">Todos los movimientos</option>
+                        <option value="depósito">Depósitos</option>
+                        <option value="transferencia">Transferencias</option>
+                        <option value="retiro">Retiros</option>
+                    </select>
+                </div>
+
+                <!-- Filter Buttons -->
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">Todos</button>
+                    <button class="filter-btn" data-filter="depósito">Depósitos</button>
+                    <button class="filter-btn" data-filter="transferencia">Transferencias</button>
+                    <button class="filter-btn" data-filter="retiro">Retiros</button>
+                </div>
+
+                <!-- Transactions List -->
+                <div class="transactions-list" id="transactionsList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <div class="empty-state-title">Sin movimientos</div>
+                        <div class="empty-state-text">Aún no tienes movimientos registrados en tu cuenta.</div>
+                        <a href="menu.html" class="menu-button">Ir al menú principal</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentFilter = 'all';
+        let allTransactions = [];
+
+        $(document).ready(function() {
+            const userEmail = localStorage.getItem('userEmail');
+            if (!userEmail) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            loadTransactions();
+
+            $('#filterSelect').change(function() {
+                const filterValue = $(this).val();
+                filterTransactions(filterValue);
+            });
+
+            $('.filter-btn').click(function() {
+                const filterValue = $(this).data('filter');
+                filterTransactions(filterValue);
+                
+                $('#filterSelect').val(filterValue);
+            });
+        });
+
+        function loadTransactions() {
+            const balanceStr = localStorage.getItem('userBalance');
+            const balance = balanceStr !== null ? parseFloat(balanceStr) : 5000;
+            $('#currentBalance').text(Math.floor(balance).toLocaleString('es-CL'));
+
+            allTransactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+            if (allTransactions.length === 0) {
+                allTransactions = [
+                    {
+                        type: 'depósito',
+                        amount: 2500,
+                        date: new Date(Date.now() - 1000 * 60 * 60 * 24).toLocaleString('es-CL'),
+                        description: 'Depósito por transferencia bancaria'
+                    },
+                    {
+                        type: 'transferencia',
+                        amount: 500,
+                        date: new Date(Date.now() - 1000 * 60 * 60 * 48).toLocaleString('es-CL'),
+                        description: 'Transferencia a María López'
+                    },
+                    {
+                        type: 'depósito',
+                        amount: 1000,
+                        date: new Date(Date.now() - 1000 * 60 * 60 * 72).toLocaleString('es-CL'),
+                        description: 'Depósito en efectivo'
+                    }
+                ];
+                localStorage.setItem('transactions', JSON.stringify(allTransactions));
+            }
+
+            mostrarUltimosMovimientos('all');
+            
+            calcularResumen();
+        }
+
+        function mostrarUltimosMovimientos(filtro) {
+            const transactionsList = $('#transactionsList');
+            transactionsList.html('');
+
+            let filtradas = allTransactions;
+            if (filtro !== 'all') {
+                filtradas = allTransactions.filter(t => t.type === filtro);
+            }
+
+            if (filtradas.length === 0) {
+                transactionsList.html(`
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <div class="empty-state-title">Sin Movimientos</div>
+                        <div class="empty-state-text">No hay movimientos de este tipo.</div>
+                    </div>
+                `);
+                return;
+            }
+
+            filtradas.forEach(transaction => {
+                const icon = obtenerIconoTransaccion(transaction.type);
+                const tipo = obtenerTipoTransaccion(transaction.type);
+                const prefijo = transaction.type === 'depósito' ? '+' : '-';
+                const monto = Math.floor(transaction.amount).toLocaleString('es-CL');
+
+                const transactionItem = $(`
+                    <div class="transaction-item ${transaction.type}">
+                        <div class="transaction-left">
+                            <div class="transaction-icon">${icon}</div>
+                            <div class="transaction-info">
+                                <div class="transaction-type">${tipo}</div>
+                                <div class="transaction-description">${transaction.description || 'Sin descripción'}</div>
+                                <div class="transaction-date">${transaction.date}</div>
+                            </div>
+                        </div>
+                        <div class="transaction-right">
+                            <div class="transaction-amount">${prefijo}$${monto}</div>
+                            <div class="transaction-status success">✓ Completada</div>
+                        </div>
+                    </div>
+                `);
+
+                transactionsList.append(transactionItem);
+            });
+        }
+
+        function obtenerIconoTransaccion(tipo) {
+            const iconos = {
+                'depósito': '💰',
+                'transferencia': '💸',
+                'retiro': '💳'
+            };
+            return iconos[tipo] || '📊';
+        }
+
+        function obtenerTipoTransaccion(tipo) {
+            const tipos = {
+                'depósito': 'Depósito',
+                'transferencia': 'Transferencia',
+                'retiro': 'Retiro'
+            };
+            return tipos[tipo] || tipo;
+        }
+
+        function calcularResumen() {
+            let ingresos = 0;
+            let egresos = 0;
+
+            allTransactions.forEach(transaction => {
+                if (transaction.type === 'depósito') {
+                    ingresos += transaction.amount;
+                } else {
+                    egresos += transaction.amount;
+                }
+            });
+
+            $('#totalIncome').text(ingresos.toLocaleString('es-CL', { minimumFractionDigits: 2 }));
+            $('#totalExpenses').text(egresos.toLocaleString('es-CL', { minimumFractionDigits: 2 }));
+        }
+
+        function filterTransactions(filtro) {
+            currentFilter = filtro;
+            mostrarUltimosMovimientos(filtro);
+
+            $('.filter-btn').removeClass('active');
+            $(`.filter-btn[data-filter="${filtro}"]`).addClass('active');
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
